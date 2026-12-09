@@ -10,6 +10,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
+
     steps:
       - name: Download source
         uses: actions/checkout@v4
@@ -31,18 +32,16 @@ jobs:
 
       - name: Cache Rust builds
         uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: launcher
 
       - name: Check source
-        run: cargo check --tests --manifest-path launcher/Cargo.toml
+        run: cargo check --tests
 
       - name: Build release
-        run: cargo build --release --manifest-path launcher/Cargo.toml
+        run: cargo build --release
 
       - name: Upload Linux executable
         uses: actions/upload-artifact@v4
         with:
           name: horizon-linux
-          path: launcher/target/release/horizon-launcher
+          path: target/release/horizon-launcher
           if-no-files-found: error
