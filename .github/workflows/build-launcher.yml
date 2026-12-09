@@ -1,0 +1,50 @@
+
+name: Build Horizon Linux
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+        with:
+          ref: full-source
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxkbcommon-x11-dev \
+            libwayland-dev \
+            libx11-xcb-dev \
+            libfontconfig-dev \
+            libvulkan-dev \
+            libasound2-dev \
+            patchelf
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+
+      - name: Check source
+        run: cargo check --tests --manifest-path launcher/Cargo.toml
+
+      - name: Build release
+        run: cargo build --release --manifest-path launcher/Cargo.toml
+
+      - name: Upload Linux executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-linux
+          path: launcher/target/release/horizon-launcher
+          if-no-files-found: error
